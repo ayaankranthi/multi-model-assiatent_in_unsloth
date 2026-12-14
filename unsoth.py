@@ -12,6 +12,8 @@ except FileExistsError:
         print(f"system prompt alredy set go to {os.getcwd()}/.sysp.txt")    
 load_dotenv()
 
+with open(os.getcwd()+"/.sysp.txt", mode="r") as file:
+    saved_prompt = file.read()
 client = OpenAI(
     base_url="http://127.0.0.1:8888/v1",
     api_key=os.getenv("UNSLOTH_STUDIO_AUTH_TOKEN"),
@@ -45,7 +47,7 @@ def genarate_response():
             model=model,
             messages=messages)
 
-messages = [{"role": "system", "content": sysp}]
+messages = [{"role": "system", "content": saved_prompt}]
 while True:
     user_input = input(USER_INPUT_STRING)
     messages.append({"role": "user", "content": user_input})
