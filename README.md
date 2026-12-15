@@ -66,4 +66,4 @@ Enter a message after the `>>> ` prompt. End the session with `/bye`, `/exit`, o
 
 
 ## note
-this is a work in progress
+this is a work in progress and I am yet to make the UI or GUI there is no CLI.
