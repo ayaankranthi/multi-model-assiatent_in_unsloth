@@ -3,7 +3,9 @@ import os
 from openai import OpenAI
 import prompt_toolkit as ptk
 
-sysp = ptk.prompt(message="enter system prompt: ", default="you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to tools") # init system prompt
+sysp = ptk.prompt(message="enter system prompt: ", default="""you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to tools,
+use this JSON format:
+{tool=str[tool you want to call], args=dict[kwargs]}""") # init system prompt
 
 try:
     with open(os.getcwd()+"/.sysp.txt", mode="x") as path:
