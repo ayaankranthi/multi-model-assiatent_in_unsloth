@@ -1,5 +1,5 @@
 ## intro
-A terminal-based chat assistant that discovers text models from an OpenAI-compatible API and lets you choose one before starting a conversation.
+A UI-based chat assistant that discovers text models from an OpenAI-compatible API and lets you choose one before starting a conversation.
 
 The assistant keeps the conversation history in memory and sends it with each new request. It supports providers such as Unsloth Studio, Ollama, OpenAI-compatible services, and other APIs that implement the OpenAI chat completions and models endpoints.
 
@@ -25,6 +25,8 @@ On the first run, the assistant asks for a system prompt and saves it in `.sysp.
 You can edit `.sysp.txt` directly at any time to change the assistant's system prompt.
 
 ## User maual
+### Download python
+if your on mac or windows go to https://www.python.org/downloads/ and download python 3.16, 3.16.x or the latest version
 ### Requirements
 
 - Python 3.16 or later
@@ -46,9 +48,13 @@ python -m pip install -r requirements.txt
 From the project root, run:
 
 ```bash
-python terminal\(CLI\).py
+python UI.py
 ```
-
+for windows and
+```bash
+python3 UI.py
+```
+for macOS and linux
 The assistant will:
 
 1. Load the system prompt from `.sysp.txt`.
@@ -60,4 +66,4 @@ Enter a message after the `>>> ` prompt. End the session with `/bye`, `/exit`, o
 
 
 ## note
-this is a work in progress
+this is a work in progress and I am yet to make the UI or GUI there is no CLI.
