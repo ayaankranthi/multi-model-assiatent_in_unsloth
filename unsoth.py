@@ -3,7 +3,7 @@ import os
 from openai import OpenAI
 import prompt_toolkit as ptk
 
-sysp = ptk.prompt(message="enter system prompt: ", default="you are a coding agent, call the user [your name/what you want to be called by the AI]") # init system prompt
+sysp = ptk.prompt(message="enter system prompt: ", default="you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to tools") # init system prompt
 
 try:
     with open(os.getcwd()+"/.sysp.txt", mode="x") as path:
@@ -15,7 +15,7 @@ load_dotenv()
 with open(os.getcwd()+"/.sysp.txt", mode="r") as file:
     saved_prompt = file.read()
 client = OpenAI(
-    base_url="http://127.0.0.1:8888/v1",
+    base_url=os.getenv("BASE_URL"),
     api_key=os.getenv("UNSLOTH_STUDIO_AUTH_TOKEN"),
 )
 
@@ -50,7 +50,11 @@ def genarate_response():
 messages = [{"role": "system", "content": saved_prompt}]
 while True:
     user_input = input(USER_INPUT_STRING)
-    messages.append({"role": "user", "content": user_input})
-    response = genarate_response()
-    print(AI_MESSAGE_END_AND_START+response.choices[-1].message.content+AI_MESSAGE_END_AND_START)
-    messages.append({"role": "assistant", "content": response.choices[-1].message.content})
+    if not user_input in ["/bye", "/exit", "/quit"]:
+        messages.append({"role": "user", "content": user_input})
+        response = genarate_response()
+        print(AI_MESSAGE_END_AND_START+response.choices[-1].message.content+AI_MESSAGE_END_AND_START)
+        messages.append({"role": "assistant", "content": response.choices[-1].message.content})
+    else:
+        print(AI_MESSAGE_END_AND_START+f"bye, thanks for chating with {model} and happy coding."+AI_MESSAGE_END_AND_START)
+        break
