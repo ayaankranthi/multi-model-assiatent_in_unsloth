@@ -25,6 +25,8 @@ On the first run, the assistant asks for a system prompt and saves it in `.sysp.
 You can edit `.sysp.txt` directly at any time to change the assistant's system prompt.
 
 ## User maual
+### Download python
+if your on mac or windows go to https://www.python.org/downloads/
 ### Requirements
 
 - Python 3.16 or later
