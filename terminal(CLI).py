@@ -11,7 +11,7 @@ try:
     with open(os.getcwd()+"/.sysp.txt", mode="x") as path:
             path.write(sysp)
 except FileExistsError:
-        print(f"system prompt alredy set go to {os.getcwd()}/.sysp.txt")    
+        print(f"\nsystem prompt alredy set go to {os.getcwd()}/.sysp.txt\n")    
 load_dotenv()
 
 with open(os.getcwd()+"/.sysp.txt", mode="r") as file:
