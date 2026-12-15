@@ -1,5 +1,5 @@
 ## intro
-A terminal-based chat assistant that discovers text models from an OpenAI-compatible API and lets you choose one before starting a conversation.
+A UI-based chat assistant that discovers text models from an OpenAI-compatible API and lets you choose one before starting a conversation.
 
 The assistant keeps the conversation history in memory and sends it with each new request. It supports providers such as Unsloth Studio, Ollama, OpenAI-compatible services, and other APIs that implement the OpenAI chat completions and models endpoints.
 
