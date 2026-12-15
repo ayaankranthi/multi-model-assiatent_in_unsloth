@@ -46,7 +46,7 @@ python -m pip install -r requirements.txt
 From the project root, run:
 
 ```bash
-python unsoth.py
+python terminal\(CLI\).py
 ```
 
 The assistant will:
