@@ -26,7 +26,7 @@ You can edit `.sysp.txt` directly at any time to change the assistant's system p
 
 ## User maual
 ### Download python
-if your on mac or windows go to https://www.python.org/downloads/
+if your on mac or windows go to https://www.python.org/downloads/ and download python 3.16, 3.16.x or the latest version
 ### Requirements
 
 - Python 3.16 or later
