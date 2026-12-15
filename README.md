@@ -58,3 +58,7 @@ The assistant will:
 4. Start an interactive chat session.
 
 Enter a message after the `>>> ` prompt. End the session with `/bye`, `/exit`, or `/quit`.
+
+
+## note
+this is a work in progress
