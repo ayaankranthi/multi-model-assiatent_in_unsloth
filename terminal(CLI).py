@@ -18,7 +18,7 @@ with open(os.getcwd()+"/.sysp.txt", mode="r") as file:
     saved_prompt = file.read()
 client = OpenAI(
     base_url=os.getenv("BASE_URL"),
-    api_key=os.getenv("UNSLOTH_STUDIO_AUTH_TOKEN"),
+    api_key=os.getenv("API_AUTH_TOKEN"),
 )
 
 non_text_keywords = (
