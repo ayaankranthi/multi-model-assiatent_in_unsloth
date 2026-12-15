@@ -1,5 +1,5 @@
 ## intro
-this is a multi model assistant that can connect to Claude, ChatGPT, Ollama and Unsloth and even a custom provider that has an OpenAI compatible endpoint more on this in API support[API support]
+this is a multi model assistant that can connect to Claude, ChatGPT, Ollama and Unsloth and even a custom provider that has an OpenAI compatible endpoint more on this in the [API Support](#api-support) section.
 
 
 ## API support
