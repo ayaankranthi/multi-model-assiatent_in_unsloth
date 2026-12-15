@@ -3,13 +3,16 @@ import os
 from openai import OpenAI
 import prompt_toolkit as ptk
 
+print("\n")
 sysp = ptk.prompt(message="enter system prompt: ", default="""you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to tools,
-use this JSON format:
+use this JSON format for tool calls:
 {tool=str[tool you want to call], args=dict[kwargs]}""") # init system prompt
 
 try:
     with open(os.getcwd()+"/.sysp.txt", mode="x") as path:
+            print("\n")
             path.write(sysp)
+            print("\n")
 except FileExistsError:
         print(f"\nsystem prompt alredy set go to {os.getcwd()}/.sysp.txt\n")    
 load_dotenv()
@@ -44,6 +47,7 @@ for i in range(len(text_models)):
     print(f"{i + 1}: {text_models[i]}")
 model = int(input(f"enter 1-{i + 1} model ID: "))
 model = text_models[model - 1]
+print("-" * 261)
 def genarate_response():
     return client.chat.completions.create(
             model=model,
