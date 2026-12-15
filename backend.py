@@ -61,5 +61,5 @@ def genarate_resopnse_with_exit(user_input):
             messages.append({"role": "assistant", "content": response.choices[-1].message.content})
             response = AI_MESSAGE_END_AND_START+response.choices[-1].message.content+AI_MESSAGE_END_AND_START             
     else:
-        response = str(AI_MESSAGE_END_AND_START+f"bye, thanks for chating with {model} and happy coding."+AI_MESSAGE_END_AND_START)
+        response = str(AI_MESSAGE_END_AND_START+f"bye, thanks for chating with {model} and happy coding."+"-" * 261)
     return response
