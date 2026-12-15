@@ -46,9 +46,13 @@ python -m pip install -r requirements.txt
 From the project root, run:
 
 ```bash
-python terminal\(CLI\).py
+python UI.py
 ```
-
+for windows and
+```bash
+python3 UI.py
+```
+for macOS and linux
 The assistant will:
 
 1. Load the system prompt from `.sysp.txt`.
