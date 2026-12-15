@@ -3,8 +3,8 @@ this is a multi model assistant that can connect to Claude, ChatGPT, Ollama and 
 
 
 ## API support
-make a .env with format:
-```.env
+Create a `.env` file in the following format:
+```env
 API_AUTH_TOKEN="[your API key]"
 BASE_URL="[base URL of API]/v1"
 ```
