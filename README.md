@@ -14,18 +14,17 @@ The assistant keeps the conversation history in memory and sends it with each ne
 Create a `.env` file in the project root:
 
 ```env
-BASE_URL="http://localhost:11434/v1"
-UNSLOTH_STUDIO_AUTH_TOKEN="your-api-key"
+BASE_URL="base-url-to-your-api/v1"
+API_AUTH_TOKEN="your-api-key"
 ```
 
-`BASE_URL` must point to the provider's OpenAI-compatible `/v1` API. Set `UNSLOTH_STUDIO_AUTH_TOKEN` to the provider's API key. You can use `ollama` or another placeholder value for providers that do not require authentication.
+`BASE_URL` must point to the provider's OpenAI-compatible `/v1` API. Set `API_AUTH_TOKEN` to the provider's API key. You can use `ollama` or another placeholder value for providers that do not require authentication.
 
 On the first run, the assistant asks for a system prompt and saves it in `.sysp.txt`. If this file already exists, it prints its path and continues using the saved prompt.
 
 You can edit `.sysp.txt` directly at any time to change the assistant's system prompt.
 
-## User manual
-
+## User maual
 ### Requirements
 
 - Python 3.16 or later
