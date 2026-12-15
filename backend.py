@@ -54,13 +54,12 @@ def genarate_response():
             messages=messages)
 
 messages = [{"role": "system", "content": saved_prompt}]
-while True:
-    user_input = input(USER_INPUT_STRING)
+def genarate_resopnse_with_exit(user_input):
     if not user_input in ["/bye", "/exit", "/quit"]:
-        messages.append({"role": "user", "content": user_input})
-        response = genarate_response()
-        print(AI_MESSAGE_END_AND_START+response.choices[-1].message.content+AI_MESSAGE_END_AND_START)
-        messages.append({"role": "assistant", "content": response.choices[-1].message.content})
+            messages.append({"role": "user", "content": user_input})
+            response = genarate_response()
+            messages.append({"role": "assistant", "content": response.choices[-1].message.content})
+            response = AI_MESSAGE_END_AND_START+response.choices[-1].message.content+AI_MESSAGE_END_AND_START             
     else:
-        print(AI_MESSAGE_END_AND_START+f"bye, thanks for chating with {model} and happy coding."+AI_MESSAGE_END_AND_START)
-        break
+        response = str(AI_MESSAGE_END_AND_START+f"bye, thanks for chating with {model} and happy coding."+AI_MESSAGE_END_AND_START)
+    return response
