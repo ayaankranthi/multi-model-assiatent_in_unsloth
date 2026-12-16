@@ -1,16 +1,16 @@
 [project]
-name = "unsloth-multi-model-assistant"
+name = "multi-model-assistant"
 version = "0.1.0"
 description = "a multi model assistent"
 readme = "README.md"
 authors = [
     { name = "ayaankranthi", email = "ayaan.kranthi@icloud.com" }
 ]
-requires-python = ">=3.16"
-dependencies = []
+requires-python = ">=3.15"
+dependencies = [python-dotenv~=1.2.4, openai~=3.68.0, prompt_toolkit, flet==1.1.4]
 
 [project.scripts]
-unsloth-multi-model-assistant = "unsloth_multi_model_assistant:main"
+multi-model-assistant = "multi_model_assistant:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
