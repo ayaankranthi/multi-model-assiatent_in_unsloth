@@ -26,7 +26,24 @@ You can edit `.sysp.txt` directly at any time to change the assistant's system p
 
 ## User maual
 ### Download python
-if your on mac or windows go to https://www.python.org/downloads/ and download python 3.16, 3.16.x or the latest version
+if your on mac or windows go to https://www.python.org/downloads/ and download python 3.16, 3.16.x or the latest version or if your on  a linux based OS:
+* **Ubuntu / Debian:**
+  ```bash
+  sudo apt update && sudo apt install python3 python3-pip python3-venv
+  ```
+* **Fedora / RHEL:**
+  ```bash
+  sudo dnf install python3 python3-pip
+  ```
+* **Arch Linux:**
+  ```bash
+  sudo pacman -S python python-pip
+  ```
+* **Using `uv` (recommended if your OS repository doesn't have 3.16 yet):**
+  ```bash
+  curl -LsSf https://astral.sh | sh
+  uv python install 3.16
+  ```
 ### Requirements
 
 - Python 3.16 or later
