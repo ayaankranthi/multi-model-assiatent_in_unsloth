@@ -4,9 +4,9 @@ from openai import OpenAI
 import prompt_toolkit as ptk
 
 print("\n")
-sysp = ptk.prompt(message="enter system prompt: ", default="""you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to tools,
-use this JSON format for tool calls:
-{tool=str[tool you want to call], args=dict[kwargs]}""") # init system prompt
+sysp = ptk.prompt(message="enter system prompt: ", default="""you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to othemr models:
+,
+use this JSON format for model calls""") # init system prompt
 
 try:
     with open(os.getcwd()+"/.sysp.txt", mode="x") as path:
@@ -63,3 +63,8 @@ def genarate_resopnse_with_exit(user_input):
     else:
         response = str(AI_MESSAGE_END_AND_START+f"bye, thanks for chating with {model} and happy coding."+"-" * 261)
     return response
+def get_models():
+     return [
+    m.id for m in client.models.list().data
+            if True
+            ]
