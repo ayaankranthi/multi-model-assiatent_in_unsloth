@@ -39,7 +39,7 @@ if your on mac or windows go to https://www.python.org/downloads/ and download p
   ```bash
   sudo pacman -S python python-pip
   ```
-* **Using `uv` (recommended if your OS repository doesn't have 3.16 yet):**
+* **Using `uv` (recommended for simple a venv):**
   ```bash
   curl -LsSf https://astral.sh | sh
   uv python install 3.16
