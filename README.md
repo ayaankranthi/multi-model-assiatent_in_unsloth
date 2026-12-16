@@ -26,7 +26,24 @@ You can edit `.sysp.txt` directly at any time to change the assistant's system p
 
 ## User maual
 ### Download python
-if your on mac or windows go to https://www.python.org/downloads/ and download python 3.16, 3.16.x or the latest version
+if your on mac or windows go to https://www.python.org/downloads/ and download python 3.16, 3.16.x or the latest version or if your on  a linux based OS:
+* **Ubuntu / Debian:**
+  ```bash
+  sudo apt update && sudo apt install python3 python3-pip python3-venv
+  ```
+* **Fedora / RHEL:**
+  ```bash
+  sudo dnf install python3 python3-pip
+  ```
+* **Arch Linux:**
+  ```bash
+  sudo pacman -S python python-pip
+  ```
+* **Using `uv` (recommended for simple a venv):**
+  ```bash
+  curl -LsSf https://astral.sh | sh
+  uv python install 3.16
+  ```
 ### Requirements
 
 - Python 3.16 or later
@@ -41,6 +58,7 @@ Clone the repository and install the dependencies:
 git clone https://github.com/ayaankranthi/multi-model-assiatent.git
 cd multi-model-assiatent
 python -m pip install -r requirements.txt
+# python3 on mac with M4 chip or a newer version of mac not on M3, older or intel based MACs
 ```
 
 ### Running the assistant
@@ -66,4 +84,5 @@ Enter a message after the `>>> ` prompt. End the session with `/bye`, `/exit`, o
 
 
 ## note
-this is a work in progress and I am yet to make the UI or GUI there is no CLI.
+this is a work in progress, I am yet to make the UI or GUI there is no CLI and I will be done by JAN 1 2027.
+I will make a .dmg, a .exe and a .bin for the GUI
