@@ -1,6 +1,6 @@
 # Secrets
 .env
-.sysp.txt
+.sysp.*
 # Python & Virtual Environments
 .venv/
 __pycache__/
