@@ -58,6 +58,7 @@ Clone the repository and install the dependencies:
 git clone https://github.com/ayaankranthi/multi-model-assiatent.git
 cd multi-model-assiatent
 python -m pip install -r requirements.txt
+# python3 on mac with M4 chip or a newer version of mac not on M3, older or intel based MACs
 ```
 
 ### Running the assistant
