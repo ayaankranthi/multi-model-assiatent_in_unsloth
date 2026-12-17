@@ -52,7 +52,7 @@ if your on mac or windows go to https://www.python.org/downloads/ and download p
 
 ### Installation
 
-Clone the repository and install the dependencies:
+Clone the repository and install the dependencies or just download the installer for your OS:
 
 ```bash
 git clone https://github.com/ayaankranthi/multi-model-assiatent.git
@@ -78,11 +78,5 @@ The assistant will:
 1. Load the system prompt from `.sysp.txt`.
 2. Retrieve the available models from `BASE_URL`.
 3. Display the text models and ask you to select one by number.
-4. Start an interactive chat session.
-
-Enter a message after the `>>> ` prompt. End the session with `/bye`, `/exit`, or `/quit`.
-
-
-## note
-this is a work in progress, I am yet to make the UI or GUI there is no CLI and I will be done by JAN 1 2027.
-I will make a .dmg, a .exe and a .bin for the GUI
+4. Start an interactive chat session in the GUI.
+ or if you prifer an app then there is a .dmg(mac), .exe(windows) and a .bin(linux)
