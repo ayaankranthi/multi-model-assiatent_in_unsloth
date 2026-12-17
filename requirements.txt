@@ -1,4 +1,4 @@
 python-dotenv~=1.2.4
 openai~=3.68.0
-prompt_toolkit
+prompt_toolkit~=3.0.53
 flet==1.1.4
