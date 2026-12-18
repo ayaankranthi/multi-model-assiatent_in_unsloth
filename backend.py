@@ -8,12 +8,12 @@ import os
 import getpass
 
 try:
-    with open(os.getcwd()+".env", mode="r") as file:
+    with open(os.getcwd()+"/.env", mode="r") as file:
         file.read()
 except FileNotFoundError:
-    url = getpass.getpass("enter API base URL: ")
+    url = input("enter API base URL: ")
     key = getpass.getpass("enter your API key: ")
-    with open(os.getcwd()+".env", mode="w") as file:
+    with open(os.getcwd()+"/.env", mode="w") as file:
         file.write(f"""
 API_AUTH_TOKEN={key}
 BASE_URL={url}
