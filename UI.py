@@ -29,10 +29,15 @@ def main(page: ft.Page):
     page.window_min_width = 760
     page.window_min_height = 560
 
+    def select_model_from_dropdown(event):
+        API.select_model(event.control.value)
+        model_settings_input.value = getattr(API, "model", event.control.value)
+        page.update()
+
     model_dropdown = ft.Dropdown(
         value="Select a model",
         options=[ft.dropdown.Option("Select a model")],
-        on_select=lambda event: API.select_model(event.control.value),
+        on_select=select_model_from_dropdown,
         width=230,
         filled=True,
         bgcolor=SURFACE_ALT,
@@ -187,6 +192,7 @@ def main(page: ft.Page):
             model_dropdown.value = (
                 selected_model if selected_model in models else models[0]
             )
+            model_settings_input.value = model_dropdown.value
         else:
             model_dropdown.options = [ft.dropdown.Option("No models available")]
             model_dropdown.value = "No models available"
@@ -200,9 +206,11 @@ def main(page: ft.Page):
         bgcolor=SURFACE_ALT,
         border=ft.OutlineInputBorder(side=ft.BorderSide(color="#303545")),
     )
+    stored_api_key = os.getenv("API_AUTH_TOKEN", "")
     api_key_input = ft.TextField(
         label="API key",
-        value=os.getenv("API_AUTH_TOKEN", ""),
+        value="",
+        hint_text="Saved key is hidden; enter a new key to replace it",
         password=True,
         can_reveal_password=True,
         width=520,
@@ -219,12 +227,44 @@ def main(page: ft.Page):
         bgcolor=SURFACE_ALT,
         border=ft.OutlineInputBorder(side=ft.BorderSide(color="#303545")),
     )
+    model_settings_input = ft.TextField(
+        label="Active text model ID",
+        value=getattr(API, "model", ""),
+        width=520,
+        filled=True,
+        bgcolor=SURFACE_ALT,
+        border=ft.OutlineInputBorder(side=ft.BorderSide(color="#303545")),
+    )
+    system_prompt_input = ft.TextField(
+        label="System prompt",
+        value=API.get_system_prompt(),
+        multiline=True,
+        min_lines=8,
+        max_lines=16,
+        width=700,
+        filled=True,
+        bgcolor=SURFACE_ALT,
+        border=ft.OutlineInputBorder(side=ft.BorderSide(color="#303545")),
+    )
+
+    def save_model_settings(_=None):
+        model_id = (model_settings_input.value or "").strip()
+        if model_id:
+            API.select_model(model_id)
+        try:
+            API.set_system_prompt(system_prompt_input.value or "")
+            api_status.value = "Model and system-prompt settings saved."
+        except Exception as error:
+            api_status.value = f"Model settings failed: {error}"
+        page.update()
 
     def save_api_settings(_=None):
+        nonlocal stored_api_key
         base_url = (base_url_input.value or "").strip()
-        api_key = (api_key_input.value or "").strip()
+        entered_key = (api_key_input.value or "").strip()
+        api_key = entered_key or stored_api_key
         if not base_url or not api_key:
-            api_status.value = "Enter both a Base URL and API key."
+            api_status.value = "Enter a Base URL and API key at least once."
             page.update()
             return
 
@@ -248,6 +288,8 @@ def main(page: ft.Page):
                     updated.append(f'{key}="{value}"')
             env_path.write_text("\n".join(updated) + "\n")
 
+            stored_api_key = api_key
+            api_key_input.value = ""
             api_status.value = "API settings saved and connected."
             refresh_models()
         except Exception as error:
@@ -385,23 +427,49 @@ def main(page: ft.Page):
         padding=ft.Padding(left=32, top=28, right=32, bottom=28),
     )
 
+    model_settings_view = ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Text("Model settings", size=24, weight=ft.FontWeight.BOLD, color=TEXT),
+                ft.Text(
+                    "Choose the text model and customize the instructions used by the agent.",
+                    color=MUTED,
+                    size=14,
+                ),
+                model_settings_input,
+                system_prompt_input,
+                ft.TextButton("Save model settings", icon=ft.Icons.SAVE, on_click=save_model_settings),
+            ],
+            spacing=16,
+            scroll=ft.ScrollMode.AUTO,
+        ),
+        padding=ft.Padding(left=32, top=28, right=32, bottom=28),
+    )
+
+    def on_tab_change(_):
+        # Never leave a usable API key in the visible settings control.
+        api_key_input.value = ""
+        page.update()
+
     page.add(
         ft.Tabs(
-            length=2,
+            length=3,
             expand=True,
+            on_change=on_tab_change,
             content=ft.Column(
                 controls=[
                     ft.TabBar(
                         tabs=[
                             ft.Tab(label="Chat"),
                             ft.Tab(label="API settings", icon=ft.Icons.SETTINGS),
+                            ft.Tab(label="Model settings", icon=ft.Icons.TUNE),
                         ],
                         label_color=APP,
                         unselected_label_color=MUTED,
                         indicator_color=APP,
                     ),
                     ft.TabBarView(
-                        controls=[chat_view, settings_view],
+                        controls=[chat_view, settings_view, model_settings_view],
                         expand=True,
                     ),
                 ],

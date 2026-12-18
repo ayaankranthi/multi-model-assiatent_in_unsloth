@@ -31,6 +31,7 @@ def setup():
     global async_client
     global agent_history
     global codex_mode
+    global base_system_prompt
     sysp = ptk.prompt(message="enter system prompt: ", default="""you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to other models:
 , use this format for model calls:
 ***{model}, {prompt}*** for video, \'**\' for image and \'*\' for audio""") # init system prompt
@@ -44,6 +45,7 @@ def setup():
 
     with open(os.getcwd()+"/.sysp.txt", mode="r") as file:
         saved_prompt = file.read()
+    base_system_prompt = saved_prompt.strip()
     client = OpenAI(
         base_url=os.getenv("BASE_URL"),
         api_key=os.getenv("API_AUTH_TOKEN"),
@@ -81,20 +83,7 @@ def setup():
         if not any(kw in model_id.lower() for kw in non_text_keywords)
     ]
 
-    model_list = "\n\nAvailable model IDs:\n" + "\n".join(
-        f"- {model_id}" for model_id in available_models
-    )
-    routing_rules = (
-        "\n\nModel routing rules:\n"
-        "- When the user requests an image, call the generate_image tool.\n"
-        "- When the user requests audio, call the generate_audio tool.\n"
-        "- When the user requests video, call the generate_video tool.\n"
-        "- Use an exact model ID from the list above when a media tool needs one.\n"
-        "- Do not claim that media generation is unavailable before trying the appropriate tool."
-    )
-    if image_models:
-        routing_rules += "\nImage-capable models: " + ", ".join(image_models)
-    saved_prompt = saved_prompt.rstrip() + model_list + routing_rules
+    saved_prompt = _compose_system_prompt(base_system_prompt)
 
     for i in range(len(text_models)):
         print(f"{i + 1}: {text_models[i]}")
@@ -246,6 +235,24 @@ def resolve_specialized_calls(text):
     return call_pattern.sub(replace_call, text)
 
 
+def _compose_system_prompt(base_prompt):
+    """Add the current model catalog and media-routing instructions."""
+    model_list = "\n\nAvailable model IDs:\n" + "\n".join(
+        f"- {model_id}" for model_id in available_models
+    )
+    routing_rules = (
+        "\n\nModel routing rules:\n"
+        "- When the user requests an image, call the generate_image tool.\n"
+        "- When the user requests audio, call the generate_audio tool.\n"
+        "- When the user requests video, call the generate_video tool.\n"
+        "- Use an exact model ID from the list above when a media tool needs one.\n"
+        "- Do not claim that media generation is unavailable before trying the appropriate tool."
+    )
+    if image_models:
+        routing_rules += "\nImage-capable models: " + ", ".join(image_models)
+    return base_prompt.strip() + model_list + routing_rules
+
+
 setup()
 messages = [{"role": "system", "content": saved_prompt}]
 agent = build_agent()
@@ -307,6 +314,31 @@ def genarate_resopnse_with_exit(user_input):
 def get_models():
     """Return only models suitable for the main text chat dropdown."""
     return list(text_models)
+
+
+def get_system_prompt():
+    """Return the editable prompt, without generated model-routing text."""
+    return base_system_prompt
+
+
+def set_system_prompt(prompt):
+    """Save and activate a new system prompt for future requests."""
+    global base_system_prompt
+    global saved_prompt
+    global agent
+    global agent_history
+
+    prompt = prompt.strip()
+    if not prompt:
+        raise ValueError("System prompt cannot be empty.")
+    with open(os.getcwd() + "/.sysp.txt", mode="w") as path:
+        path.write(prompt + "\n")
+    base_system_prompt = prompt
+    saved_prompt = _compose_system_prompt(prompt)
+    if "messages" in globals() and messages:
+        messages[0] = {"role": "system", "content": saved_prompt}
+    agent_history = []
+    agent = build_agent()
 
 
 def get_all_models():
