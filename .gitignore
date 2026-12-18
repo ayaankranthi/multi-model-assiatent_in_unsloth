@@ -3,6 +3,10 @@
 .sysp.txt
 # Python & Virtual Environments
 .venv/
+.pyinstaller/
+build/
+dist/
+*.spec
 __pycache__/
 *.py[cod]
 

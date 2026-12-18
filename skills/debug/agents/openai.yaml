@@ -1,0 +1,4 @@
+interface:
+  display_name: "Debug"
+  short_description: "Diagnose and fix bugs across projects"
+  default_prompt: "Debug this project systematically, identify the root cause, and verify the fix."

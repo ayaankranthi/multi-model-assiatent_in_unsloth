@@ -9,7 +9,7 @@ import flet as ft
 
 
 
-APP = "#F20101"
+APP = "#FB0000FF"
 BACKGROUND = "#3F5390"
 SURFACE = "#072FA8"
 SURFACE_ALT = "#666F8C"
@@ -32,6 +32,7 @@ def main(page: ft.Page):
     model_dropdown = ft.Dropdown(
         value="Select a model",
         options=[ft.dropdown.Option("Select a model")],
+        on_select=lambda event: API.select_model(event.control.value),
         width=230,
         filled=True,
         bgcolor=SURFACE_ALT,
@@ -44,6 +45,7 @@ def main(page: ft.Page):
         expand=True,
         spacing=18,
         padding=ft.Padding(left=28, top=24, right=28, bottom=24),
+        scroll=ft.ScrollMode.AUTO,
         auto_scroll=True,
     )
 
@@ -120,6 +122,7 @@ def main(page: ft.Page):
             )
         )
         page.update()
+        messages.scroll_to(offset=-1, duration=200)
 
     def send_message(_=None):
         if closing.is_set() or request_active.is_set():
@@ -208,6 +211,14 @@ def main(page: ft.Page):
         border=ft.OutlineInputBorder(side=ft.BorderSide(color="#303545")),
     )
     api_status = ft.Text("", color=MUTED, size=13)
+    codex_model_input = ft.TextField(
+        label="ChatGPT/Codex model ID",
+        value="gpt-6.2-astra",
+        width=520,
+        filled=True,
+        bgcolor=SURFACE_ALT,
+        border=ft.OutlineInputBorder(side=ft.BorderSide(color="#303545")),
+    )
 
     def save_api_settings(_=None):
         base_url = (base_url_input.value or "").strip()
@@ -241,6 +252,22 @@ def main(page: ft.Page):
             refresh_models()
         except Exception as error:
             api_status.value = f"Connection failed: {error}"
+            page.update()
+
+    def use_codex_plan(_=None):
+        model_id = (codex_model_input.value or "").strip()
+        if not model_id:
+            api_status.value = "Enter a ChatGPT/Codex model ID."
+            page.update()
+            return
+        try:
+            API.configure_codex_model(model_id)
+            model_dropdown.options = [ft.dropdown.Option(model_id)]
+            model_dropdown.value = model_id
+            api_status.value = "Using ChatGPT/Codex OAuth. Run `codex login` first."
+            page.update()
+        except Exception as error:
+            api_status.value = f"Codex setup failed: {error}"
             page.update()
 
     cancel_button = ft.IconButton(
@@ -318,7 +345,7 @@ def main(page: ft.Page):
                                 vertical_alignment=ft.CrossAxisAlignment.END,
                             ),
                             ft.Text(
-                                "Model tools: ***video-model, prompt***  **image-model, prompt**  *audio-model, prompt*",
+                                "The agent can call image, audio, and video tools automatically.",
                                 size=11,
                                 color=MUTED,
                             ),
@@ -343,6 +370,14 @@ def main(page: ft.Page):
                 base_url_input,
                 api_key_input,
                 ft.TextButton("Save and connect", icon=ft.Icons.SAVE, on_click=save_api_settings),
+                ft.Divider(color="#303545"),
+                ft.Text(
+                    "ChatGPT/Codex plan access uses PydanticAI OAuth. Run `codex login` in Terminal first.",
+                    color=MUTED,
+                    size=14,
+                ),
+                codex_model_input,
+                ft.TextButton("Use ChatGPT/Codex plan", icon=ft.Icons.LOGIN, on_click=use_codex_plan),
                 api_status,
             ],
             spacing=16,

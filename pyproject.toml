@@ -3,6 +3,7 @@ name = "multi-model-assistant"
 version = "0.1.0"
 description = "a multi model assistent"
 readme = "README.md"
+license = { file = "LICENSE" }
 authors = [
     { name = "ayaankranthi", email = "ayaan.kranthi@icloud.com" }
 ]
@@ -12,6 +13,7 @@ dependencies = [
     "openai~=3.68.0",
     "prompt_toolkit~=3.0.53",
     "flet==1.1.4",
+    "pydantic-ai-slim[openai]",
 ]
 
 [project.scripts]

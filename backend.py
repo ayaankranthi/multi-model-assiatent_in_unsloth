@@ -2,7 +2,7 @@ from dotenv import load_dotenv
 import os
 import re
 import base64
-from openai import OpenAI
+from openai import AsyncOpenAI, OpenAI
 import prompt_toolkit as ptk
 import os
 import getpass
@@ -28,6 +28,9 @@ def setup():
     global available_models
     global image_models
     global text_models
+    global async_client
+    global agent_history
+    global codex_mode
     sysp = ptk.prompt(message="enter system prompt: ", default="""you are a coding agent, call the user \'[your name/what you want to be called by the AI]\' and you have accses to other models:
 , use this format for model calls:
 ***{model}, {prompt}*** for video, \'**\' for image and \'*\' for audio""") # init system prompt
@@ -45,6 +48,12 @@ def setup():
         base_url=os.getenv("BASE_URL"),
         api_key=os.getenv("API_AUTH_TOKEN"),
     )
+    async_client = AsyncOpenAI(
+        base_url=os.getenv("BASE_URL"),
+        api_key=os.getenv("API_AUTH_TOKEN"),
+    )
+    agent_history = []
+    codex_mode = False
 
     non_text_keywords = (
         # Vision & Omni
@@ -77,11 +86,11 @@ def setup():
     )
     routing_rules = (
         "\n\nModel routing rules:\n"
-        "- When the user requests an image, do not claim that image generation is unavailable. "
-        "Call an image model using exactly **model-id, prompt**.\n"
-        "- For video use exactly ***model-id, prompt***.\n"
-        "- For audio use exactly *model-id, prompt*.\n"
-        "- Use only model IDs from the list above and do not add explanatory text around a call."
+        "- When the user requests an image, call the generate_image tool.\n"
+        "- When the user requests audio, call the generate_audio tool.\n"
+        "- When the user requests video, call the generate_video tool.\n"
+        "- Use an exact model ID from the list above when a media tool needs one.\n"
+        "- Do not claim that media generation is unavailable before trying the appropriate tool."
     )
     if image_models:
         routing_rules += "\nImage-capable models: " + ", ".join(image_models)
@@ -96,6 +105,79 @@ def genarate_response():
     return client.chat.completions.create(
             model=model,
             messages=messages)
+
+
+def build_agent():
+    """Build the PydanticAI agent and its media tools."""
+    global agent
+    try:
+        from pydantic_ai import Agent, RunContext
+        if codex_mode:
+            from pydantic_ai.models.openai_codex import OpenAICodexModel
+        else:
+            from pydantic_ai.models.openai import OpenAIChatModel
+            from pydantic_ai.providers.openai import OpenAIProvider
+    except ImportError:
+        agent = None
+        return None
+
+    if codex_mode:
+        text_model = OpenAICodexModel(model)
+    else:
+        text_model = OpenAIChatModel(
+            model,
+            provider=OpenAIProvider(openai_client=async_client),
+        )
+    agent = Agent(
+        text_model,
+        system_prompt=saved_prompt,
+        retries=1,
+    )
+
+    @agent.tool
+    async def generate_image(ctx: RunContext[None], prompt: str, model_id: str = "") -> str:
+        """Generate an image with an available image-capable model."""
+        target_model = model_id.strip() or (image_models[0] if image_models else "")
+        if not target_model:
+            return "No image-capable model is available."
+        return await call_specialized_model_async(target_model, prompt, "image")
+
+    @agent.tool
+    async def generate_audio(ctx: RunContext[None], prompt: str, model_id: str = "") -> str:
+        """Ask an audio-capable model to handle the requested audio task."""
+        target_model = model_id.strip() or "audio"
+        return await call_specialized_model_async(target_model, prompt, "audio")
+
+    @agent.tool
+    async def generate_video(ctx: RunContext[None], prompt: str, model_id: str = "") -> str:
+        """Ask a video-capable model to handle the requested video task."""
+        target_model = model_id.strip() or "video"
+        return await call_specialized_model_async(target_model, prompt, "video")
+
+    return agent
+
+
+async def call_specialized_model_async(target_model, prompt, media_type):
+    """Async media call used by PydanticAI tools."""
+    if media_type == "image":
+        response = await async_client.images.generate(
+            model=target_model.strip(),
+            prompt=prompt.strip(),
+        )
+        image = response.data[0]
+        image_url = getattr(image, "url", None)
+        if image_url:
+            return f"__IMAGE_URL__:{image_url}"
+        image_base64 = getattr(image, "b64_json", None)
+        if image_base64:
+            return f"__IMAGE_DATA__:{image_base64}"
+        return "Image model returned no image data."
+
+    response = await async_client.chat.completions.create(
+        model=target_model.strip(),
+        messages=[{"role": "user", "content": prompt.strip()}],
+    )
+    return response.choices[-1].message.content or ""
 
 
 def call_specialized_model(target_model, prompt, media_type):
@@ -166,12 +248,45 @@ def resolve_specialized_calls(text):
 
 setup()
 messages = [{"role": "system", "content": saved_prompt}]
+agent = build_agent()
+
+
+def select_model(model_id):
+    """Select the text model used by the PydanticAI agent."""
+    global model
+    global agent
+    global agent_history
+    global codex_mode
+    if model_id in text_models:
+        codex_mode = False
+        model = model_id
+        agent_history = []
+        agent = build_agent()
+
+
+def configure_codex_model(model_id):
+    """Use a model through PydanticAI's ChatGPT/Codex OAuth provider."""
+    global model
+    global codex_mode
+    global agent_history
+    global agent
+    model = model_id.strip()
+    codex_mode = True
+    agent_history = []
+    agent = build_agent()
+
+
 def genarate_resopnse_with_exit(user_input):
     if not user_input in ["/bye", "/exit", "/quit"]:
             messages.append({"role": "user", "content": user_input})
-            response = genarate_response()
-            response_text = response.choices[-1].message.content or ""
-            response_text = resolve_specialized_calls(response_text)
+            if agent is not None:
+                result = agent.run_sync(user_input, message_history=agent_history)
+                agent_history[:] = result.all_messages()
+                response_text = result.output
+            else:
+                response = genarate_response()
+                response_text = response.choices[-1].message.content or ""
+                response_text = resolve_specialized_calls(response_text)
 
             # Fallback for models that refuse to emit the image-call marker.
             image_request = re.search(
@@ -205,8 +320,13 @@ def configure_api(base_url, api_key):
     global available_models
     global image_models
     global text_models
+    global async_client
+    global agent
+    global agent_history
+    global codex_mode
 
     client = OpenAI(base_url=base_url.strip(), api_key=api_key.strip())
+    async_client = AsyncOpenAI(base_url=base_url.strip(), api_key=api_key.strip())
     available_models = [m.id for m in client.models.list().data]
     image_models = [
         model_id for model_id in available_models
@@ -223,3 +343,9 @@ def configure_api(base_url, api_key):
             "jev", "julia", "decide"
         ))
     ]
+    codex_mode = False
+    agent_history = []
+    if model not in text_models and text_models:
+        select_model(text_models[0])
+    else:
+        agent = build_agent()
